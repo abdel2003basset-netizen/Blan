@@ -1,0 +1,38 @@
+version: "3.9"
+
+services:
+  backend:
+    build: ./backend
+    env_file:
+      - ./backend/.env.example
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    volumes:
+      - ./backend:/app
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+
+  frontend:
+    build: ./frontend
+    env_file:
+      - ./frontend/.env.example
+    ports:
+      - "8081:8081"
+    volumes:
+      - ./frontend:/app
+    command: ["npm", "run", "start"]
+
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-blan}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-blan}
+      POSTGRES_DB: ${POSTGRES_DB:-blan}
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+volumes:
+  db_data:
